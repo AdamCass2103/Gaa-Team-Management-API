@@ -1,7 +1,8 @@
+using GaaTeamApi.Data;
+using GaaTeamApi.DTOs;
+using GaaTeamApi.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using GaaTeamApi.Models;
-using GaaTeamApi.Data;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -13,24 +14,40 @@ public class MatchesController : ControllerBase
         _context = context;
     }
 
-    // GET: api/Match
+    // GET: api/Matches
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Match>>> GetMatch()
+    public async Task<ActionResult<IEnumerable<MatchDto>>> GetMatches()
     {
-        return await _context.Matches.ToListAsync();
+        return await _context.Matches
+            .Select(m => new MatchDto
+            {
+                Id = m.Id,
+                Opponent = m.Opponent,
+                MatchDate = m.MatchDate,
+                Competition = m.Competition,
+                HomeScore = m.HomeScore,
+                AwayScore = m.AwayScore
+            })
+            .ToListAsync();
     }
 
-    // GET: api/Match/5
+    // GET: api/Matches/5
     [HttpGet("{id}")]
-    public async Task<ActionResult<Match>> GetMatch(int id)
+    public async Task<ActionResult<MatchDto>> GetMatch(int id)
     {
-        var match = await _context.Matches.FindAsync(id);
+        var match = await _context.Matches
+            .Select(m => new MatchDto
+            {
+                Id = m.Id,
+                Opponent = m.Opponent,
+                MatchDate = m.MatchDate,
+                Competition = m.Competition,
+                HomeScore = m.HomeScore,
+                AwayScore = m.AwayScore
+            })
+            .FirstOrDefaultAsync(m => m.Id == id);
 
-        if (match == null)
-        {
-            return NotFound();
-        }
-
+        if (match == null) return NotFound();
         return match;
     }
 

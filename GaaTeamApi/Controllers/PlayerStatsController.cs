@@ -1,7 +1,8 @@
+using GaaTeamApi.Data;
+using GaaTeamApi.DTOs;
+using GaaTeamApi.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using GaaTeamApi.Models;
-using GaaTeamApi.Data;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -13,25 +14,42 @@ public class PlayerStatsController : ControllerBase
         _context = context;
     }
 
-    // GET: api/PlayerStat
+    // GET: api/PlayerStats
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<PlayerStat>>> GetPlayerStat()
+    public async Task<ActionResult<IEnumerable<PlayerStatDto>>> GetPlayerStats()
     {
-        return await _context.PlayerStats.ToListAsync();
+        return await _context.PlayerStats
+            .Select(s => new PlayerStatDto
+            {
+                Id = s.Id,
+                PlayerId = s.PlayerId,
+                MatchId = s.MatchId,
+                Goals = s.Goals,
+                Points = s.Points,
+                MinutesPlayed = s.MinutesPlayed
+            })
+            .ToListAsync();
     }
 
-    // GET: api/PlayerStat/5
+    // GET: api/PlayerStats/5
     [HttpGet("{id}")]
-    public async Task<ActionResult<PlayerStat>> GetPlayerStat(int id)
+    public async Task<ActionResult<PlayerStatDto>> GetPlayerStat(int id)
     {
-        var playerstat = await _context.PlayerStats.FindAsync(id);
+        var stat = await _context.PlayerStats
+            .Select(s => new PlayerStatDto
+            {
+                Id = s.Id,
+                PlayerId = s.PlayerId,
+                MatchId = s.MatchId,
+                Goals = s.Goals,
+                Points = s.Points,
+                MinutesPlayed = s.MinutesPlayed
+            })
+            .FirstOrDefaultAsync(s => s.Id == id);
 
-        if (playerstat == null)
-        {
-            return NotFound();
-        }
+        if (stat == null) return NotFound();
 
-        return playerstat;
+        return stat;
     }
 
     // PUT: api/PlayerStat/5

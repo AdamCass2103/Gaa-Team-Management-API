@@ -1,7 +1,8 @@
+using GaaTeamApi.Data;
+using GaaTeamApi.DTOs;
+using GaaTeamApi.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using GaaTeamApi.Models;
-using GaaTeamApi.Data;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -13,26 +14,43 @@ public class PlayersController : ControllerBase
         _context = context;
     }
 
-    // GET: api/Player
+    // GET: api/Players
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Player>>> GetPlayer()
+    public async Task<ActionResult<IEnumerable<PlayerDto>>> GetPlayers()
     {
-        return await _context.Players.ToListAsync();
+        return await _context.Players
+            .Select(p => new PlayerDto
+            {
+                Id = p.Id,
+                FirstName = p.FirstName,
+                LastName = p.LastName,
+                Position = p.Position,
+                JerseyNumber = p.JerseyNumber,
+                TeamId = p.TeamId
+            })
+            .ToListAsync();
     }
 
-    // GET: api/Player/5
+    // GET: api/Players/5
     [HttpGet("{id}")]
-    public async Task<ActionResult<Player>> GetPlayer(int id)
+    public async Task<ActionResult<PlayerDto>> GetPlayer(int id)
     {
-        var player = await _context.Players.FindAsync(id);
+        var player = await _context.Players
+            .Select(p => new PlayerDto
+            {
+                Id = p.Id,
+                FirstName = p.FirstName,
+                LastName = p.LastName,
+                Position = p.Position,
+                JerseyNumber = p.JerseyNumber,
+                TeamId = p.TeamId
+            })
+            .FirstOrDefaultAsync(p => p.Id == id);
 
-        if (player == null)
-        {
-            return NotFound();
-        }
-
+        if (player == null) return NotFound();
         return player;
     }
+
 
     // PUT: api/Player/5
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754

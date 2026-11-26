@@ -1,7 +1,8 @@
+using GaaTeamApi.Data;
+using GaaTeamApi.DTOs;
+using GaaTeamApi.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using GaaTeamApi.Models;
-using GaaTeamApi.Data;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -13,18 +14,36 @@ public class TeamsController : ControllerBase
         _context = context;
     }
 
-    // GET: api/Team
+    // GET: api/Teams
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Team>>> GetTeam()
+    public async Task<ActionResult<IEnumerable<TeamDto>>> GetTeams()
     {
-        return await _context.Teams.ToListAsync();
+        return await _context.Teams
+            .Select(t => new TeamDto
+            {
+                Id = t.Id,
+                Name = t.Name,
+                Manager = t.Manager,
+                HomeGround = t.HomeGround,
+                Division = t.Division
+            })
+            .ToListAsync();
     }
 
-    // GET: api/Team/5
+    // GET: api/Teams/5
     [HttpGet("{id}")]
-    public async Task<ActionResult<Team>> GetTeam(int id)
+    public async Task<ActionResult<TeamDto>> GetTeam(int id)
     {
-        var team = await _context.Teams.FindAsync(id);
+        var team = await _context.Teams
+            .Select(t => new TeamDto
+            {
+                Id = t.Id,
+                Name = t.Name,
+                Manager = t.Manager,
+                HomeGround = t.HomeGround,
+                Division = t.Division
+            })
+            .FirstOrDefaultAsync(t => t.Id == id);
 
         if (team == null)
         {

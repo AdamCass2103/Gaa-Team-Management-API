@@ -53,15 +53,24 @@ public class TeamsController : ControllerBase
         return team;
     }
 
-    // PUT: api/Team/5
-    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+    // PUT: api/Teams/5
     [HttpPut("{id}")]
-    public async Task<IActionResult> PutTeam(int? id, Team team)
+    public async Task<IActionResult> PutTeam(int id, TeamDto teamDto)
     {
-        if (id != team.Id)
+        if (id != teamDto.Id)
         {
             return BadRequest();
         }
+
+        // Map the DTO to the actual Database Entity
+        var team = new Team
+        {
+            Id = teamDto.Id,
+            Name = teamDto.Name,
+            Manager = teamDto.Manager,
+            HomeGround = teamDto.HomeGround,
+            Division = teamDto.Division
+        };
 
         _context.Entry(team).State = EntityState.Modified;
 
@@ -84,15 +93,33 @@ public class TeamsController : ControllerBase
         return NoContent();
     }
 
-    // POST: api/Team
-    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+    // POST: api/Teams
     [HttpPost]
-    public async Task<ActionResult<Team>> PostTeam(Team team)
+    public async Task<ActionResult<TeamDto>> PostTeam(TeamDto teamDto)
     {
+        // Map DTO to Entity
+        var team = new Team
+        {
+            Name = teamDto.Name,
+            Manager = teamDto.Manager,
+            HomeGround = teamDto.HomeGround,
+            Division = teamDto.Division
+        };
+
         _context.Teams.Add(team);
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction("GetTeam", new { id = team.Id }, team);
+        // Map Entity back to DTO (This prevents the circular reference crash)
+        var resultDto = new TeamDto
+        {
+            Id = team.Id,
+            Name = team.Name,
+            Manager = team.Manager,
+            HomeGround = team.HomeGround,
+            Division = team.Division
+        };
+
+        return CreatedAtAction(nameof(GetTeam), new { id = team.Id }, resultDto);
     }
 
     // DELETE: api/Team/5

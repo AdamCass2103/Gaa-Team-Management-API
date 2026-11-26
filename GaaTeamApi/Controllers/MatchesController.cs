@@ -51,15 +51,50 @@ public class MatchesController : ControllerBase
         return match;
     }
 
-    // PUT: api/Match/5
-    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-    [HttpPut("{id}")]
-    public async Task<IActionResult> PutMatch(int? id, Match match)
+    // POST: api/Matches
+    [HttpPost]
+    public async Task<ActionResult<MatchDto>> PostMatch(MatchDto matchDto)
     {
-        if (id != match.Id)
+        var match = new Match
         {
-            return BadRequest();
-        }
+            Opponent = matchDto.Opponent,
+            MatchDate = matchDto.MatchDate,
+            Competition = matchDto.Competition,
+            HomeScore = matchDto.HomeScore,
+            AwayScore = matchDto.AwayScore
+        };
+
+        _context.Matches.Add(match);
+        await _context.SaveChangesAsync();
+
+        var resultDto = new MatchDto
+        {
+            Id = match.Id,
+            Opponent = match.Opponent,
+            MatchDate = match.MatchDate,
+            Competition = match.Competition,
+            HomeScore = match.HomeScore,
+            AwayScore = match.AwayScore
+        };
+
+        return CreatedAtAction(nameof(GetMatch), new { id = match.Id }, resultDto);
+    }
+
+    // PUT: api/Matches/5
+    [HttpPut("{id}")]
+    public async Task<IActionResult> PutMatch(int id, MatchDto matchDto)
+    {
+        if (id != matchDto.Id) return BadRequest();
+
+        var match = new Match
+        {
+            Id = matchDto.Id,
+            Opponent = matchDto.Opponent,
+            MatchDate = matchDto.MatchDate,
+            Competition = matchDto.Competition,
+            HomeScore = matchDto.HomeScore,
+            AwayScore = matchDto.AwayScore
+        };
 
         _context.Entry(match).State = EntityState.Modified;
 
@@ -69,28 +104,11 @@ public class MatchesController : ControllerBase
         }
         catch (DbUpdateConcurrencyException)
         {
-            if (!MatchExists(id))
-            {
-                return NotFound();
-            }
-            else
-            {
-                throw;
-            }
+            if (!MatchExists(id)) return NotFound();
+            else throw;
         }
 
         return NoContent();
-    }
-
-    // POST: api/Match
-    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-    [HttpPost]
-    public async Task<ActionResult<Match>> PostMatch(Match match)
-    {
-        _context.Matches.Add(match);
-        await _context.SaveChangesAsync();
-
-        return CreatedAtAction("GetMatch", new { id = match.Id }, match);
     }
 
     // DELETE: api/Match/5

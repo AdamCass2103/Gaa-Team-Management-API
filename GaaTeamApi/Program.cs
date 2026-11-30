@@ -37,7 +37,13 @@ public class Program
             });
 
         builder.Services.AddControllers();
-        builder.Services.AddOpenApi();
+
+        // --- THIS IS WHERE YOU PUT IT ---
+        builder.Services.AddOpenApi(options =>
+        {
+            options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
+        });
+        // --------------------------------
 
         var app = builder.Build();
 

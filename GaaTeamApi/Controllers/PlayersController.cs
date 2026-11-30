@@ -5,133 +5,136 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-[Route("api/[controller]")]
-[ApiController]
-public class PlayersController : ControllerBase
+namespace GaaTeamApi.Controllers
 {
-    private readonly AppDbContext _context;
-    public PlayersController(AppDbContext context)
+    [Route("api/[controller]")]
+    [ApiController]
+    public class PlayersController : ControllerBase
     {
-        _context = context;
-    }
+        private readonly AppDbContext _context;
 
-    // GET: api/Matches (Public - no [Authorize] here)
-    [HttpGet]
-    public async Task<ActionResult<IEnumerable<MatchDto>>> GetMatches() { ... }
-
-    // POST: api/Matches (Protected)
-    [Authorize]
-    [HttpPost]
-    public async Task<ActionResult<MatchDto>> PostMatch(MatchDto matchDto) { ... }
-
-    // PUT: api/Matches/5 (Protected)
-    [Authorize]
-    [HttpPut("{id}")]
-    public async Task<IActionResult> PutMatch(int id, MatchDto matchDto) { ... }
-
-    // DELETE: api/Matches/5 (Protected)
-    [Authorize]
-    [HttpDelete("{id}")]
-    public async Task<IActionResult> DeleteMatch(int id) { ... }
-
-    // GET: api/Players
-    [HttpGet]
-    public async Task<ActionResult<IEnumerable<PlayerDto>>> GetPlayers()
-    {
-        return await _context.Players
-            .Select(p => new PlayerDto
-            {
-                Id = p.Id,
-                FirstName = p.FirstName,
-                LastName = p.LastName,
-                Position = p.Position,
-                JerseyNumber = p.JerseyNumber,
-                TeamId = p.TeamId
-            })
-            .ToListAsync();
-    }
-
-    // GET: api/Players/5
-    [HttpGet("{id}")]
-    public async Task<ActionResult<PlayerDto>> GetPlayer(int id)
-    {
-        var player = await _context.Players
-            .Select(p => new PlayerDto
-            {
-                Id = p.Id,
-                FirstName = p.FirstName,
-                LastName = p.LastName,
-                Position = p.Position,
-                JerseyNumber = p.JerseyNumber,
-                TeamId = p.TeamId
-            })
-            .FirstOrDefaultAsync(p => p.Id == id);
-
-        if (player == null) return NotFound();
-        return player;
-    }
-
-
-    // PUT: api/Player/5
-    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-    [HttpPut("{id}")]
-    public async Task<IActionResult> PutPlayer(int? id, Player player)
-    {
-        if (id != player.Id)
+        public PlayersController(AppDbContext context)
         {
-            return BadRequest();
+            _context = context;
         }
 
-        _context.Entry(player).State = EntityState.Modified;
-
-        try
+        // GET: api/Players (Public)
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<PlayerDto>>> GetPlayers()
         {
+            return await _context.Players
+                .Select(p => new PlayerDto
+                {
+                    Id = p.Id,
+                    FirstName = p.FirstName,
+                    LastName = p.LastName,
+                    Position = p.Position,
+                    JerseyNumber = p.JerseyNumber,
+                    TeamId = p.TeamId
+                })
+                .ToListAsync();
+        }
+
+        // GET: api/Players/5 (Public)
+        [HttpGet("{id}")]
+        public async Task<ActionResult<PlayerDto>> GetPlayer(int id)
+        {
+            var player = await _context.Players
+                .Select(p => new PlayerDto
+                {
+                    Id = p.Id,
+                    FirstName = p.FirstName,
+                    LastName = p.LastName,
+                    Position = p.Position,
+                    JerseyNumber = p.JerseyNumber,
+                    TeamId = p.TeamId
+                })
+                .FirstOrDefaultAsync(p => p.Id == id);
+
+            if (player == null) return NotFound();
+
+            return player;
+        }
+
+        // PUT: api/Players/5 (Protected)
+        [Authorize]
+        [HttpPut("{id}")]
+        public async Task<IActionResult> PutPlayer(int id, PlayerDto playerDto)
+        {
+            if (id != playerDto.Id) return BadRequest();
+
+            var player = new Player
+            {
+                Id = playerDto.Id,
+                FirstName = playerDto.FirstName,
+                LastName = playerDto.LastName,
+                Position = playerDto.Position,
+                JerseyNumber = playerDto.JerseyNumber,
+                TeamId = playerDto.TeamId
+            };
+
+            _context.Entry(player).State = EntityState.Modified;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!PlayerExists(id)) return NotFound();
+                else throw;
+            }
+
+            return NoContent();
+        }
+
+        // POST: api/Players (Protected)
+        [Authorize]
+        [HttpPost]
+        public async Task<ActionResult<PlayerDto>> PostPlayer(PlayerDto playerDto)
+        {
+            var player = new Player
+            {
+                FirstName = playerDto.FirstName,
+                LastName = playerDto.LastName,
+                Position = playerDto.Position,
+                JerseyNumber = playerDto.JerseyNumber,
+                TeamId = playerDto.TeamId
+            };
+
+            _context.Players.Add(player);
             await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!PlayerExists(id))
+
+            var resultDto = new PlayerDto
             {
-                return NotFound();
-            }
-            else
-            {
-                throw;
-            }
+                Id = player.Id,
+                FirstName = player.FirstName,
+                LastName = player.LastName,
+                Position = player.Position,
+                JerseyNumber = player.JerseyNumber,
+                TeamId = player.TeamId
+            };
+
+            return CreatedAtAction(nameof(GetPlayer), new { id = player.Id }, resultDto);
         }
 
-        return NoContent();
-    }
-
-    // POST: api/Player
-    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-    [HttpPost]
-    public async Task<ActionResult<Player>> PostPlayer(Player player)
-    {
-        _context.Players.Add(player);
-        await _context.SaveChangesAsync();
-
-        return CreatedAtAction("GetPlayer", new { id = player.Id }, player);
-    }
-
-    // DELETE: api/Player/5
-    [HttpDelete("{id}")]
-    public async Task<IActionResult> DeletePlayer(int? id)
-    {
-        var player = await _context.Players.FindAsync(id);
-        if (player == null)
+        // DELETE: api/Players/5 (Protected - Manager Only)
+        [Authorize(Roles = "Manager")]
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeletePlayer(int id)
         {
-            return NotFound();
+            var player = await _context.Players.FindAsync(id);
+            if (player == null) return NotFound();
+
+            _context.Players.Remove(player);
+            await _context.SaveChangesAsync();
+
+            return NoContent();
         }
 
-        _context.Players.Remove(player);
-        await _context.SaveChangesAsync();
-
-        return NoContent();
-    }
-
-    private bool PlayerExists(int? id)
-    {
-        return _context.Players.Any(e => e.Id == id);
+        private bool PlayerExists(int id)
+        {
+            return _context.Players.Any(e => e.Id == id);
+        }
     }
 }

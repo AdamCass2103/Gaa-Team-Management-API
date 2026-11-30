@@ -1,6 +1,7 @@
 using GaaTeamApi.Data;
 using GaaTeamApi.DTOs;
 using GaaTeamApi.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,6 +17,25 @@ public class MatchesController : ControllerBase
 
     // GET: api/Matches
     [HttpGet]
+
+    // GET: api/Matches (Public - no [Authorize] here)
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<MatchDto>>> GetMatches() { ... }
+
+    // POST: api/Matches (Protected)
+    [Authorize]
+    [HttpPost]
+    public async Task<ActionResult<MatchDto>> PostMatch(MatchDto matchDto) { ... }
+
+    // PUT: api/Matches/5 (Protected)
+    [Authorize]
+    [HttpPut("{id}")]
+    public async Task<IActionResult> PutMatch(int id, MatchDto matchDto) { ... }
+
+    // DELETE: api/Matches/5 (Protected)
+    [Authorize]
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteMatch(int id) { ... }
     public async Task<ActionResult<IEnumerable<MatchDto>>> GetMatches()
     {
         return await _context.Matches

@@ -2,6 +2,9 @@ using GaaTeamApi.Data;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using MySql.EntityFrameworkCore.Extensions;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 namespace GaaTeamApi;
 
@@ -17,6 +20,22 @@ public class Program
         builder.Services.AddDbContext<AppDbContext>(options =>
             options.UseMySQL(connectionString));
 
+        // --- ADD AUTHENTICATION ---
+        builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer(options =>
+            {
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    ValidIssuer = builder.Configuration["Jwt:Issuer"],
+                    ValidAudience = builder.Configuration["Jwt:Audience"],
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!))
+                };
+            });
+
         builder.Services.AddControllers();
         builder.Services.AddOpenApi();
 
@@ -29,7 +48,11 @@ public class Program
         }
 
         app.UseHttpsRedirection();
+
+        // --- ADD AUTHENTICATION MIDDLEWARE ---
+        app.UseAuthentication();
         app.UseAuthorization();
+
         app.MapControllers();
 
         app.Run();

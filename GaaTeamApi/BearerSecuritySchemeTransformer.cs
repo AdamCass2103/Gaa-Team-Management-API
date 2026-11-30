@@ -1,6 +1,11 @@
 ﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 internal sealed class BearerSecuritySchemeTransformer : IOpenApiDocumentTransformer
 {
@@ -29,15 +34,19 @@ internal sealed class BearerSecuritySchemeTransformer : IOpenApiDocumentTransfor
         document.Components ??= new OpenApiComponents();
         document.AddComponent("Bearer", bearerScheme);
 
-        
+        // .NET 10 requires the value to be a List<string>
         var securityRequirement = new OpenApiSecurityRequirement
         {
-            [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+            [new OpenApiSecuritySchemeReference("Bearer", document)] = new List<string>()
         };
 
-        foreach (var path in document.Paths.Values)
+        foreach (var path in document.Paths)
         {
-            foreach (var operation in path.Operations.Values)
+            // Skip Auth endpoints so we don't lock the login page
+            if (path.Key.Contains("/api/Auth", StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            foreach (var operation in path.Value.Operations.Values)
             {
                 operation.Security ??= new List<OpenApiSecurityRequirement>();
                 operation.Security.Add(securityRequirement);

@@ -5,6 +5,8 @@ using MySql.EntityFrameworkCore.Extensions;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using GaaTeamApi.Interfaces;
+using GaaTeamApi.Repositories;
 
 namespace GaaTeamApi;
 
@@ -35,6 +37,8 @@ public class Program
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!))
                 };
             });
+
+        builder.Services.AddScoped<ITeamRepository, TeamRepository>();
 
         builder.Services.AddControllers();
 

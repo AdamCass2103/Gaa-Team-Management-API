@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="GaaTeamApi.Tests/GaaTeamApi.Tests.csproj" Id="044cdccf-681a-4699-a734-55df711594e4" />
   <Project Path="GaaTeamApi/GaaTeamApi.csproj" />
 </Solution>

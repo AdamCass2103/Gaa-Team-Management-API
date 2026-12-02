@@ -1,0 +1,21 @@
+$kind: http-request
+name: Update Team
+order: 4000
+url: 'https://localhost:7200/api/Teams/1'
+method: PUT
+headers:
+  Content-Type: application/json
+auth:
+  type: bearer
+  credentials:
+    token: '{{token}}'
+body:
+  type: json
+  content: |-
+    {
+      "id": 1,
+      "name": "Naomh Mhuire",
+      "manager": "Jane Smith",
+      "homeGround": "The Park",
+      "division": "Intermediate"
+    }

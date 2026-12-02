@@ -1,0 +1,20 @@
+$kind: http-request
+name: Create Team
+order: 2000
+url: 'https://localhost:7200/api/Teams'
+method: POST
+headers:
+  Content-Type: application/json
+auth:
+  type: bearer
+  credentials:
+    token: '{{token}}'
+body:
+  type: json
+  content: |-
+    {
+      "name": "Naomh Mhuire",
+      "manager": "John Doe",
+      "homeGround": "The Park",
+      "division": "Senior"
+    }

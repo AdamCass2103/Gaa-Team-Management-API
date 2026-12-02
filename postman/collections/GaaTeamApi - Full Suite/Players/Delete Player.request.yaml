@@ -1,0 +1,9 @@
+$kind: http-request
+name: Delete Player
+order: 5000
+url: 'https://localhost:7200/api/Players/1'
+method: DELETE
+auth:
+  type: bearer
+  credentials:
+    token: '{{token}}'

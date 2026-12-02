@@ -1,0 +1,21 @@
+$kind: http-request
+name: Create PlayerStat
+order: 3000
+url: 'https://localhost:7200/api/PlayerStats'
+method: POST
+headers:
+  Content-Type: application/json
+auth:
+  type: bearer
+  credentials:
+    token: '{{token}}'
+body:
+  type: json
+  content: |-
+    {
+      "playerId": 1,
+      "matchId": 1,
+      "goals": 2,
+      "points": 5,
+      "minutesPlayed": 60
+    }

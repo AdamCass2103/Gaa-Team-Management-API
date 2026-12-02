@@ -1,0 +1,5 @@
+$kind: http-request
+name: Get All Teams
+order: 1000
+url: 'https://localhost:7200/api/Teams'
+method: GET

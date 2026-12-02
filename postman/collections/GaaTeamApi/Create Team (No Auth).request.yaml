@@ -1,0 +1,18 @@
+$kind: http-request
+name: Create Team (No Auth)
+order: 3000
+url: 'https://localhost:7200/api/Teams'
+method: POST
+headers:
+  Content-Type: application/json
+auth:
+  type: noauth
+body:
+  type: json
+  content: |-
+    {
+      "name": "Naomh Mhuire",
+      "manager": "John Doe",
+      "homeGround": "The Park",
+      "division": "Senior"
+    }

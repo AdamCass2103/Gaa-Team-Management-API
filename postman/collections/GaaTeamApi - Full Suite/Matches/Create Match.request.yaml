@@ -1,0 +1,21 @@
+$kind: http-request
+name: Create Match
+order: 3000
+url: 'https://localhost:7200/api/Matches'
+method: POST
+headers:
+  Content-Type: application/json
+auth:
+  type: bearer
+  credentials:
+    token: '{{token}}'
+body:
+  type: json
+  content: |-
+    {
+      "opponent": "St. Patrick's",
+      "matchDate": "2026-06-15T15:00:00",
+      "competition": "County League",
+      "homeScore": 12,
+      "awayScore": 9
+    }

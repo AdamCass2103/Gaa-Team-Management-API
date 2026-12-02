@@ -1,0 +1,23 @@
+$kind: http-request
+name: Login
+order: 1000
+url: 'https://localhost:7200/api/Auth/login'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "username": "manager1",
+      "password": "password123",
+      "role": "Manager"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const json = pm.response.json();
+      if (json.token) {
+        pm.environment.set('token', json.token);
+      }

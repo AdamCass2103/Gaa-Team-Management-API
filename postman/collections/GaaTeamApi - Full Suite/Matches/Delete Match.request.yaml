@@ -1,0 +1,9 @@
+$kind: http-request
+name: Delete Match
+order: 5000
+url: 'https://localhost:7200/api/Matches/1'
+method: DELETE
+auth:
+  type: bearer
+  credentials:
+    token: '{{token}}'

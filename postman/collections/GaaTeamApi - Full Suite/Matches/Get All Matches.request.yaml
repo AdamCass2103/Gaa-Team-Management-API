@@ -1,0 +1,5 @@
+$kind: http-request
+name: Get All Matches
+order: 1000
+url: 'https://localhost:7200/api/Matches'
+method: GET

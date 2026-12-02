@@ -1,0 +1,22 @@
+$kind: http-request
+name: Update Match
+order: 4000
+url: 'https://localhost:7200/api/Matches/1'
+method: PUT
+headers:
+  Content-Type: application/json
+auth:
+  type: bearer
+  credentials:
+    token: '{{token}}'
+body:
+  type: json
+  content: |-
+    {
+      "id": 1,
+      "opponent": "St. Patrick's",
+      "matchDate": "2026-06-15T15:00:00",
+      "competition": "County Championship",
+      "homeScore": 14,
+      "awayScore": 10
+    }

@@ -1,0 +1,22 @@
+$kind: http-request
+name: Update Player
+order: 4000
+url: 'https://localhost:7200/api/Players/1'
+method: PUT
+headers:
+  Content-Type: application/json
+auth:
+  type: bearer
+  credentials:
+    token: '{{token}}'
+body:
+  type: json
+  content: |-
+    {
+      "id": 1,
+      "firstName": "Sean",
+      "lastName": "Murphy",
+      "position": "Forward",
+      "jerseyNumber": 14,
+      "teamId": 1
+    }

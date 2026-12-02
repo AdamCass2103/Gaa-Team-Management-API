@@ -1,0 +1,15 @@
+$kind: http-request
+name: Register
+order: 1000
+url: 'http://adam-gaa-api.runasp.net/api/Auth/register'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "username": "manager1",
+      "password": "password123",
+      "role": "Manager"
+    }

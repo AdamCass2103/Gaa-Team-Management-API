@@ -1,0 +1,22 @@
+$kind: http-request
+name: Update PlayerStat
+order: 4000
+url: 'http://adam-gaa-api.runasp.net/api/PlayerStats/1'
+method: PUT
+headers:
+  Content-Type: application/json
+auth:
+  type: bearer
+  credentials:
+    token: '{{token}}'
+body:
+  type: json
+  content: |-
+    {
+      "id": 1,
+      "playerId": 1,
+      "matchId": 1,
+      "goals": 3,
+      "points": 6,
+      "minutesPlayed": 70
+    }

@@ -1,0 +1,9 @@
+$kind: http-request
+name: Delete Team
+order: 5000
+url: 'http://adam-gaa-api.runasp.net/api/Teams/1'
+method: DELETE
+auth:
+  type: bearer
+  credentials:
+    token: '{{token}}'

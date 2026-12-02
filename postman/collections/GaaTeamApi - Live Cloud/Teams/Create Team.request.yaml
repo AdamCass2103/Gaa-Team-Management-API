@@ -1,0 +1,20 @@
+$kind: http-request
+name: Create Team
+order: 3000
+url: 'http://adam-gaa-api.runasp.net/api/Teams'
+method: POST
+headers:
+  Content-Type: application/json
+auth:
+  type: bearer
+  credentials:
+    token: '{{token}}'
+body:
+  type: json
+  content: |-
+    {
+      "name": "Naomh Mhuire",
+      "manager": "John Doe",
+      "homeGround": "The Park",
+      "division": "Senior"
+    }

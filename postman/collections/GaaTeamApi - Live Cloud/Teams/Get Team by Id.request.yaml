@@ -1,0 +1,5 @@
+$kind: http-request
+name: Get Team by Id
+order: 2000
+url: 'http://adam-gaa-api.runasp.net/api/Teams/1'
+method: GET

@@ -5,8 +5,6 @@ using MySql.EntityFrameworkCore.Extensions;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
-using GaaTeamApi.Interfaces;
-using GaaTeamApi.Repositories;
 
 namespace GaaTeamApi;
 
@@ -16,11 +14,20 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
 
-        var connectionString = builder.Configuration.GetConnectionString("Default")
-            ?? "Server=localhost;Port=3306;Database=gaa_team_db;User=root;Password=;";
+        var connectionString = builder.Configuration.GetConnectionString("Default");
 
-        builder.Services.AddDbContext<AppDbContext>(options =>
-            options.UseMySQL(connectionString));
+        if (builder.Environment.IsDevelopment())
+        {
+            // Local XAMPP MySQL
+            builder.Services.AddDbContext<AppDbContext>(options =>
+                options.UseMySQL(connectionString!));
+        }
+        else
+        {
+            // Production Cloud SQLite
+            builder.Services.AddDbContext<AppDbContext>(options =>
+                options.UseSqlite("Data Source=GaaTeamApi.db"));
+        }
 
         // --- ADD AUTHENTICATION ---
         builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -38,18 +45,24 @@ public class Program
                 };
             });
 
-        builder.Services.AddScoped<ITeamRepository, TeamRepository>();
-
         builder.Services.AddControllers();
 
-        // --- THIS IS WHERE YOU PUT IT ---
         builder.Services.AddOpenApi(options =>
         {
             options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
         });
-        // --------------------------------
 
         var app = builder.Build();
+
+        // Create SQLite database automatically on the cloud server
+        using (var scope = app.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            if (!app.Environment.IsDevelopment())
+            {
+                db.Database.EnsureCreated();
+            }
+        }
 
         if (app.Environment.IsDevelopment())
         {
@@ -59,7 +72,9 @@ public class Program
 
         app.UseHttpsRedirection();
 
-        // --- ADD AUTHENTICATION MIDDLEWARE ---
+        app.UseDefaultFiles();  // Serves your index.html
+        app.UseStaticFiles();   // Serves your index.html
+
         app.UseAuthentication();
         app.UseAuthorization();
 

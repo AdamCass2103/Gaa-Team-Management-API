@@ -1,0 +1,5 @@
+$kind: http-request
+name: Get All Matches
+order: 1000
+url: 'http://adam-gaa-api.runasp.net/api/Matches'
+method: GET

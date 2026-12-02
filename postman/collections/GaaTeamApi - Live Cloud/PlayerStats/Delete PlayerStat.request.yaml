@@ -1,0 +1,9 @@
+$kind: http-request
+name: Delete PlayerStat
+order: 5000
+url: 'http://adam-gaa-api.runasp.net/api/PlayerStats/1'
+method: DELETE
+auth:
+  type: bearer
+  credentials:
+    token: '{{token}}'

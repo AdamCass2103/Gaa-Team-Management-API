@@ -59,6 +59,9 @@
             margin-bottom: 10px;
             border-radius: 4px;
             background-color: #f7fafc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
         .error {
@@ -94,6 +97,17 @@
             grid-template-columns: 1fr 1fr;
             gap: 10px;
         }
+
+        .btn-delete {
+            background-color: #e53e3e;
+            padding: 8px 12px;
+            font-size: 14px;
+            margin: 0;
+        }
+
+            .btn-delete:hover {
+                background-color: #c53030;
+            }
     </style>
 </head>
 <body>
@@ -244,7 +258,11 @@
                 const list = document.getElementById('team-list');
                 list.innerHTML = teams.length === 0 ? '<p>No teams found.</p>' : '';
                 teams.forEach(team => {
-                    list.innerHTML += `<div class="card"><div><strong>${team.name}</strong> (${team.division})<br>Manager: ${team.manager || 'N/A'}</div></div>`;
+                    list.innerHTML += `
+                        <div class="card">
+                            <div><strong>${team.name}</strong> (${team.division})<br>Manager: ${team.manager || 'N/A'}</div>
+                            <button class="btn-delete" onclick="deleteTeam(${team.id})">Delete</button>
+                        </div>`;
                 });
             }
 
@@ -267,6 +285,14 @@
                 }
             }
 
+            async function deleteTeam(id) {
+                if (!confirm("Are you sure you want to delete this team?")) return;
+                const res = await fetch(`${API_BASE}/api/Teams/${id}`, {
+                    method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) loadTeams();
+            }
+
             // --- PLAYERS ---
             async function loadPlayers() {
                 const response = await fetch(`${API_BASE}/api/Players`, { headers: { 'Authorization': `Bearer ${token}` } });
@@ -275,7 +301,11 @@
                 const list = document.getElementById('player-list');
                 list.innerHTML = players.length === 0 ? '<p>No players found.</p>' : '';
                 players.forEach(p => {
-                    list.innerHTML += `<div class="card"><div><strong>${p.firstName} ${p.lastName}</strong> (#${p.jerseyNumber || 'N/A'})<br>Position: ${p.position || 'N/A'} | Team ID: ${p.teamId}</div></div>`;
+                    list.innerHTML += `
+                        <div class="card">
+                            <div><strong>${p.firstName} ${p.lastName}</strong> (#${p.jerseyNumber || 'N/A'})<br>Position: ${p.position || 'N/A'} | Team ID: ${p.teamId}</div>
+                            <button class="btn-delete" onclick="deletePlayer(${p.id})">Delete</button>
+                        </div>`;
                 });
             }
 
@@ -300,6 +330,14 @@
                 }
             }
 
+            async function deletePlayer(id) {
+                if (!confirm("Are you sure you want to delete this player?")) return;
+                const res = await fetch(`${API_BASE}/api/Players/${id}`, {
+                    method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) loadPlayers();
+            }
+
             // --- MATCHES ---
             async function loadMatches() {
                 const response = await fetch(`${API_BASE}/api/Matches`, { headers: { 'Authorization': `Bearer ${token}` } });
@@ -308,7 +346,11 @@
                 const list = document.getElementById('match-list');
                 list.innerHTML = matches.length === 0 ? '<p>No matches found.</p>' : '';
                 matches.forEach(m => {
-                    list.innerHTML += `<div class="card"><div><strong>vs ${m.opponent}</strong> (${m.competition || 'Friendly'})<br>Score: ${m.homeScore} - ${m.awayScore}</div></div>`;
+                    list.innerHTML += `
+                        <div class="card">
+                            <div><strong>vs ${m.opponent}</strong> (${m.competition || 'Friendly'})<br>Score: ${m.homeScore} - ${m.awayScore}</div>
+                            <button class="btn-delete" onclick="deleteMatch(${m.id})">Delete</button>
+                        </div>`;
                 });
             }
 
@@ -333,6 +375,14 @@
                 }
             }
 
+            async function deleteMatch(id) {
+                if (!confirm("Are you sure you want to delete this match?")) return;
+                const res = await fetch(`${API_BASE}/api/Matches/${id}`, {
+                    method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) loadMatches();
+            }
+
             // --- STATS ---
             async function loadStats() {
                 const response = await fetch(`${API_BASE}/api/PlayerStats`, { headers: { 'Authorization': `Bearer ${token}` } });
@@ -341,7 +391,11 @@
                 const list = document.getElementById('stat-list');
                 list.innerHTML = stats.length === 0 ? '<p>No stats found.</p>' : '';
                 stats.forEach(s => {
-                    list.innerHTML += `<div class="card"><div>Player ID: ${s.playerId} | Match ID: ${s.matchId}<br>Goals: ${s.goals} | Points: ${s.points} | Minutes: ${s.minutesPlayed}</div></div>`;
+                    list.innerHTML += `
+                        <div class="card">
+                            <div>Player ID: ${s.playerId} | Match ID: ${s.matchId}<br>Goals: ${s.goals} | Points: ${s.points} | Minutes: ${s.minutesPlayed}</div>
+                            <button class="btn-delete" onclick="deleteStat(${s.id})">Delete</button>
+                        </div>`;
                 });
             }
 
@@ -364,6 +418,14 @@
                     document.getElementById('statMinutes').value = '';
                     loadStats();
                 }
+            }
+
+            async function deleteStat(id) {
+                if (!confirm("Are you sure you want to delete this stat?")) return;
+                const res = await fetch(`${API_BASE}/api/PlayerStats/${id}`, {
+                    method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) loadStats();
             }
     </script>
 

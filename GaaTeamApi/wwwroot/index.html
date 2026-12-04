@@ -69,6 +69,11 @@
             font-weight: bold;
         }
 
+        .success {
+            color: #38a169;
+            font-weight: bold;
+        }
+
         .nav-tabs {
             display: flex;
             gap: 10px;
@@ -108,6 +113,19 @@
             .btn-delete:hover {
                 background-color: #c53030;
             }
+
+        .manager-only {
+            display: block;
+        }
+
+        .auth-toggle {
+            font-size: 14px;
+            color: #2b6cb0;
+            cursor: pointer;
+            text-decoration: underline;
+            margin-top: 10px;
+            display: block;
+        }
     </style>
 </head>
 <body>
@@ -117,17 +135,31 @@
 
         <!-- LOGIN SECTION -->
         <div id="login-section">
-            <h2>Manager Login</h2>
-            <p class="error" id="login-error"></p>
+            <h2 id="auth-title">Login</h2>
+            <p class="error" id="auth-error"></p>
+            <p class="success" id="auth-success"></p>
+
             <input type="text" id="username" placeholder="Username" value="manager1">
             <input type="password" id="password" placeholder="Password" value="password123">
-            <button onclick="login()">Login</button>
+
+            <div id="role-selection" class="hidden">
+                <select id="register-role">
+                    <option value="Player">Player</option>
+                    <option value="Manager">Manager</option>
+                </select>
+            </div>
+
+            <button id="auth-btn" onclick="handleAuth()">Login</button>
+
+            <a class="auth-toggle" id="toggle-auth" onclick="toggleAuthMode()">Need an account? Register here</a>
+
+            <p style="font-size: 12px; color: #666; margin-top: 20px;">Manager: manager1 / password123 | Player: player1 / player123</p>
         </div>
 
         <!-- DASHBOARD SECTION -->
         <div id="dashboard-section" class="hidden">
             <div style="display: flex; justify-content: space-between; align-items: center;">
-                <h2>Dashboard</h2>
+                <h2 id="welcome-message">Dashboard</h2>
                 <button onclick="logout()" style="background-color: #e53e3e;">Logout</button>
             </div>
 
@@ -140,52 +172,66 @@
 
             <!-- TEAMS SECTION -->
             <div id="section-teams">
-                <div class="grid-form">
-                    <input type="text" id="teamName" placeholder="Team Name">
-                    <input type="text" id="teamManager" placeholder="Manager Name">
-                    <input type="text" id="teamGround" placeholder="Home Ground">
-                    <input type="text" id="teamDivision" placeholder="Division">
+                <div id="team-form" class="manager-only">
+                    <div class="grid-form">
+                        <input type="text" id="teamName" placeholder="Team Name">
+                        <input type="text" id="teamManager" placeholder="Manager Name">
+                        <input type="text" id="teamGround" placeholder="Home Ground">
+                        <input type="text" id="teamDivision" placeholder="Division">
+                    </div>
+                    <button onclick="addTeam()">Add Team</button>
                 </div>
-                <button onclick="addTeam()">Add Team</button>
                 <div id="team-list"></div>
             </div>
 
             <!-- PLAYERS SECTION -->
             <div id="section-players" class="hidden">
-                <div class="grid-form">
-                    <input type="text" id="playerFirst" placeholder="First Name">
-                    <input type="text" id="playerLast" placeholder="Last Name">
-                    <input type="text" id="playerPos" placeholder="Position">
-                    <input type="number" id="playerJersey" placeholder="Jersey Number">
-                    <input type="number" id="playerTeamId" placeholder="Team ID (e.g., 1)">
+                <div id="player-form" class="manager-only">
+                    <div class="grid-form">
+                        <input type="text" id="playerFirst" placeholder="First Name">
+                        <input type="text" id="playerLast" placeholder="Last Name">
+                        <input type="text" id="playerPos" placeholder="Position">
+                        <input type="number" id="playerJersey" placeholder="Jersey Number">
+                        <select id="playerTeamId">
+                            <option value="">Select Team...</option>
+                        </select>
+                    </div>
+                    <button onclick="addPlayer()">Add Player</button>
                 </div>
-                <button onclick="addPlayer()">Add Player</button>
                 <div id="player-list"></div>
             </div>
 
             <!-- MATCHES SECTION -->
             <div id="section-matches" class="hidden">
-                <div class="grid-form">
-                    <input type="text" id="matchOpponent" placeholder="Opponent">
-                    <input type="datetime-local" id="matchDate">
-                    <input type="text" id="matchComp" placeholder="Competition">
-                    <input type="number" id="matchHomeScore" placeholder="Home Score">
-                    <input type="number" id="matchAwayScore" placeholder="Away Score">
+                <div id="match-form" class="manager-only">
+                    <div class="grid-form">
+                        <input type="text" id="matchOpponent" placeholder="Opponent">
+                        <input type="datetime-local" id="matchDate">
+                        <input type="text" id="matchComp" placeholder="Competition">
+                        <input type="number" id="matchHomeScore" placeholder="Home Score">
+                        <input type="number" id="matchAwayScore" placeholder="Away Score">
+                    </div>
+                    <button onclick="addMatch()">Add Match</button>
                 </div>
-                <button onclick="addMatch()">Add Match</button>
                 <div id="match-list"></div>
             </div>
 
             <!-- STATS SECTION -->
             <div id="section-stats" class="hidden">
-                <div class="grid-form">
-                    <input type="number" id="statPlayerId" placeholder="Player ID (e.g., 1)">
-                    <input type="number" id="statMatchId" placeholder="Match ID (e.g., 1)">
-                    <input type="number" id="statGoals" placeholder="Goals">
-                    <input type="number" id="statPoints" placeholder="Points">
-                    <input type="number" id="statMinutes" placeholder="Minutes Played">
+                <div id="stat-form" class="manager-only">
+                    <div class="grid-form">
+                        <select id="statPlayerId">
+                            <option value="">Select Player...</option>
+                        </select>
+                        <select id="statMatchId">
+                            <option value="">Select Match...</option>
+                        </select>
+                        <input type="number" id="statGoals" placeholder="Goals">
+                        <input type="number" id="statPoints" placeholder="Points">
+                        <input type="number" id="statMinutes" placeholder="Minutes Played">
+                    </div>
+                    <button onclick="addStat()">Add Stat</button>
                 </div>
-                <button onclick="addStat()">Add Stat</button>
                 <div id="stat-list"></div>
             </div>
         </div>
@@ -193,39 +239,98 @@
 
     <script>
             let token = localStorage.getItem('jwtToken');
+            let userRole = "";
+            let isLoginMode = true;
+
             const API_BASE = window.location.origin.includes('localhost')
                 ? 'https://localhost:7200'
                 : 'http://adam-gaa-api.runasp.net';
 
-            if (token) showDashboard();
+            function decodeToken(t) {
+                try {
+                    const payload = JSON.parse(atob(t.split('.')[1]));
+                    return payload["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"];
+                } catch (e) {
+                    return "";
+                }
+            }
 
-            async function login() {
+            if (token) {
+                userRole = decodeToken(token);
+                showDashboard();
+            }
+
+            function toggleAuthMode() {
+                isLoginMode = !isLoginMode;
+                document.getElementById('auth-error').innerText = "";
+                document.getElementById('auth-success').innerText = "";
+
+                if (isLoginMode) {
+                    document.getElementById('auth-title').innerText = "Login";
+                    document.getElementById('role-selection').classList.add('hidden');
+                    document.getElementById('auth-btn').innerText = "Login";
+                    document.getElementById('toggle-auth').innerText = "Need an account? Register here";
+                } else {
+                    document.getElementById('auth-title').innerText = "Register New Account";
+                    document.getElementById('role-selection').classList.remove('hidden');
+                    document.getElementById('auth-btn').innerText = "Register";
+                    document.getElementById('toggle-auth').innerText = "Already have an account? Login here";
+                }
+            }
+
+            async function handleAuth() {
                 const username = document.getElementById('username').value;
                 const password = document.getElementById('password').value;
 
-                try {
-                    const response = await fetch(`${API_BASE}/api/Auth/login`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ username, password, role: "Manager" })
-                    });
+                document.getElementById('auth-error').innerText = "";
+                document.getElementById('auth-success').innerText = "";
 
-                    if (response.ok) {
-                        const data = await response.json();
-                        token = data.token;
-                        localStorage.setItem('jwtToken', token);
-                        showDashboard();
-                    } else {
-                        document.getElementById('login-error').innerText = "Invalid login credentials.";
+                if (isLoginMode) {
+                    try {
+                        const response = await fetch(`${API_BASE}/api/Auth/login`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ username, password, role: "Manager" })
+                        });
+
+                        if (response.ok) {
+                            const data = await response.json();
+                            token = data.token;
+                            userRole = decodeToken(token);
+                            localStorage.setItem('jwtToken', token);
+                            showDashboard();
+                        } else {
+                            document.getElementById('auth-error').innerText = "Invalid login credentials.";
+                        }
+                    } catch (error) {
+                        document.getElementById('auth-error').innerText = "Error connecting to the server.";
                     }
-                } catch (error) {
-                    document.getElementById('login-error').innerText = "Error connecting to the server.";
+                } else {
+                    const role = document.getElementById('register-role').value;
+                    try {
+                        const response = await fetch(`${API_BASE}/api/Auth/register`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ username, password, role: role })
+                        });
+
+                        if (response.ok) {
+                            document.getElementById('auth-success').innerText = "Account created! You can now log in.";
+                            toggleAuthMode();
+                        } else {
+                            const err = await response.text();
+                            document.getElementById('auth-error').innerText = err || "Registration failed.";
+                        }
+                    } catch (error) {
+                        document.getElementById('auth-error').innerText = "Error connecting to the server.";
+                    }
                 }
             }
 
             function logout() {
                 localStorage.removeItem('jwtToken');
                 token = null;
+                userRole = "";
                 document.getElementById('dashboard-section').classList.add('hidden');
                 document.getElementById('login-section').classList.remove('hidden');
             }
@@ -233,6 +338,16 @@
             function showDashboard() {
                 document.getElementById('login-section').classList.add('hidden');
                 document.getElementById('dashboard-section').classList.remove('hidden');
+
+                document.getElementById('welcome-message').innerText = `Dashboard (${userRole})`;
+                const forms = document.querySelectorAll('.manager-only');
+
+                if (userRole === 'Manager') {
+                    forms.forEach(f => f.style.display = 'block');
+                } else {
+                    forms.forEach(f => f.style.display = 'none');
+                }
+
                 loadTeams();
             }
 
@@ -247,7 +362,10 @@
                 if (tab === 'teams') loadTeams();
                 if (tab === 'players') loadPlayers();
                 if (tab === 'matches') loadMatches();
-                if (tab === 'stats') loadStats();
+                if (tab === 'stats') {
+                    loadStats();
+                    populateStatDropdowns();
+                }
             }
 
             // --- TEAMS ---
@@ -258,11 +376,22 @@
                 const list = document.getElementById('team-list');
                 list.innerHTML = teams.length === 0 ? '<p>No teams found.</p>' : '';
                 teams.forEach(team => {
+                    const deleteBtn = userRole === 'Manager' ? `<button class="btn-delete" onclick="deleteTeam(${team.id})">Delete</button>` : '';
                     list.innerHTML += `
                         <div class="card">
                             <div><strong>${team.name}</strong> (${team.division})<br>Manager: ${team.manager || 'N/A'}</div>
-                            <button class="btn-delete" onclick="deleteTeam(${team.id})">Delete</button>
+                            ${deleteBtn}
                         </div>`;
+                });
+                populateTeamDropdown(teams);
+            }
+
+            function populateTeamDropdown(teams) {
+                const select = document.getElementById('playerTeamId');
+                if (!select) return;
+                select.innerHTML = '<option value="">Select Team...</option>';
+                teams.forEach(t => {
+                    select.innerHTML += `<option value="${t.id}">${t.name}</option>`;
                 });
             }
 
@@ -301,10 +430,11 @@
                 const list = document.getElementById('player-list');
                 list.innerHTML = players.length === 0 ? '<p>No players found.</p>' : '';
                 players.forEach(p => {
+                    const deleteBtn = userRole === 'Manager' ? `<button class="btn-delete" onclick="deletePlayer(${p.id})">Delete</button>` : '';
                     list.innerHTML += `
                         <div class="card">
                             <div><strong>${p.firstName} ${p.lastName}</strong> (#${p.jerseyNumber || 'N/A'})<br>Position: ${p.position || 'N/A'} | Team ID: ${p.teamId}</div>
-                            <button class="btn-delete" onclick="deletePlayer(${p.id})">Delete</button>
+                            ${deleteBtn}
                         </div>`;
                 });
             }
@@ -346,10 +476,11 @@
                 const list = document.getElementById('match-list');
                 list.innerHTML = matches.length === 0 ? '<p>No matches found.</p>' : '';
                 matches.forEach(m => {
+                    const deleteBtn = userRole === 'Manager' ? `<button class="btn-delete" onclick="deleteMatch(${m.id})">Delete</button>` : '';
                     list.innerHTML += `
                         <div class="card">
                             <div><strong>vs ${m.opponent}</strong> (${m.competition || 'Friendly'})<br>Score: ${m.homeScore} - ${m.awayScore}</div>
-                            <button class="btn-delete" onclick="deleteMatch(${m.id})">Delete</button>
+                            ${deleteBtn}
                         </div>`;
                 });
             }
@@ -384,39 +515,82 @@
             }
 
             // --- STATS ---
+            async function populateStatDropdowns() {
+                // Load Players
+                const playerRes = await fetch(`${API_BASE}/api/Players`, { headers: { 'Authorization': `Bearer ${token}` } });
+                if (playerRes.ok) {
+                    const players = await playerRes.json();
+                    const playerSelect = document.getElementById('statPlayerId');
+                    playerSelect.innerHTML = '<option value="">Select Player...</option>';
+                    players.forEach(p => {
+                        playerSelect.innerHTML += `<option value="${p.id}">${p.firstName} ${p.lastName} (#${p.jerseyNumber || 'N/A'})</option>`;
+                    });
+                }
+
+                // Load Matches
+                const matchRes = await fetch(`${API_BASE}/api/Matches`, { headers: { 'Authorization': `Bearer ${token}` } });
+                if (matchRes.ok) {
+                    const matches = await matchRes.json();
+                    const matchSelect = document.getElementById('statMatchId');
+                    matchSelect.innerHTML = '<option value="">Select Match...</option>';
+                    matches.forEach(m => {
+                        matchSelect.innerHTML += `<option value="${m.id}">vs ${m.opponent} (${m.competition || 'Friendly'})</option>`;
+                    });
+                }
+            }
+
             async function loadStats() {
                 const response = await fetch(`${API_BASE}/api/PlayerStats`, { headers: { 'Authorization': `Bearer ${token}` } });
                 if (!response.ok) return;
                 const stats = await response.json();
                 const list = document.getElementById('stat-list');
-                list.innerHTML = stats.length === 0 ? '<p>No stats found.</p>' : '';
+
+                list.innerHTML = '';
+
+                if (stats.length === 0) {
+                    list.innerHTML = '<p>No stats found.</p>';
+                    return;
+                }
+
                 stats.forEach(s => {
+                    const deleteBtn = userRole === 'Manager' ? `<button class="btn-delete" onclick="deleteStat(${s.id})">Delete</button>` : '';
                     list.innerHTML += `
                         <div class="card">
-                            <div>Player ID: ${s.playerId} | Match ID: ${s.matchId}<br>Goals: ${s.goals} | Points: ${s.points} | Minutes: ${s.minutesPlayed}</div>
-                            <button class="btn-delete" onclick="deleteStat(${s.id})">Delete</button>
+                            <div><strong>Player ID:</strong> ${s.playerId} | <strong>Match ID:</strong> ${s.matchId}<br>
+                            Goals: ${s.goals} | Points: ${s.points} | Minutes: ${s.minutesPlayed}</div>
+                            ${deleteBtn}
                         </div>`;
                 });
             }
 
             async function addStat() {
+                const pId = document.getElementById('statPlayerId').value;
+                const mId = document.getElementById('statMatchId').value;
+
+                if (!pId || !mId) {
+                    alert("Please select both a Player and a Match.");
+                    return;
+                }
+
                 const body = {
-                    playerId: parseInt(document.getElementById('statPlayerId').value),
-                    matchId: parseInt(document.getElementById('statMatchId').value),
+                    playerId: parseInt(pId),
+                    matchId: parseInt(mId),
                     goals: parseInt(document.getElementById('statGoals').value),
                     points: parseInt(document.getElementById('statPoints').value),
                     minutesPlayed: parseInt(document.getElementById('statMinutes').value)
                 };
+
                 const res = await fetch(`${API_BASE}/api/PlayerStats`, {
                     method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify(body)
                 });
+
                 if (res.ok) {
-                    document.getElementById('statPlayerId').value = '';
-                    document.getElementById('statMatchId').value = '';
                     document.getElementById('statGoals').value = '';
                     document.getElementById('statPoints').value = '';
                     document.getElementById('statMinutes').value = '';
                     loadStats();
+                } else {
+                    alert("Failed to add stat. Check your inputs.");
                 }
             }
 
